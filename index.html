@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Москва Драйв</title>
+<meta name="description" content="Катайся по Москва-Сити прямо в браузере: 16 машин, город и трасса, шашки на очки, лето, осень и зима. Без установки, на телефоне и компьютере.">
+<meta name="author" content="Баха">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Москва Драйв, made by Баха">
+<meta property="og:description" content="Катайся по Москва-Сити прямо в браузере: 16 машин, город и трасса, шашки на очки, лето, осень и зима. Без установки, на телефоне и компьютере.">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://bahaboy2838-droid.github.io/moscow-drive/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bahaboy2838-droid.github.io/moscow-drive/">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e0281b'/%3E%3Cpath d='M9 7h14v4H13v3h5a5.5 5.5 0 0 1 0 11H9zm4 11v3h5a1.5 1.5 0 0 0 0-3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="loading">
+<canvas id="c"></canvas>
+
+<section id="load">
+  <div class="load-in">
+    <p class="by">made by <b>Баха</b></p>
+    <h1>Москва<br>Драйв</h1>
+    <div class="bar"><i id="bar"></i></div>
+    <p id="loadt">Загружаю город</p>
+  </div>
+</section>
+
+<section id="menu" hidden>
+  <header class="top">
+    <span class="brand">Москва Драйв</span>
+    <div class="tools">
+      <button id="mMusic" class="tg" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Музыка</span></button>
+      <button id="mSound" class="tg" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Звук</span></button>
+      <label class="tg vol"><span class="sr">Громкость</span><input type="range" id="mVol" min="0" max="100" value="50"></label>
+    </div>
+  </header>
+
+  <div class="car">
+    <h2 id="cName">МЕРИН</h2>
+    <p id="cSub"></p>
+    <dl class="spec">
+      <div><dt>Мощность</dt><dd><b id="sHp"></b> л.с.</dd><i id="bHp"></i></div>
+      <div><dt>Максималка</dt><dd><b id="sV"></b> км/ч</dd><i id="bV"></i></div>
+      <div><dt>До сотни</dt><dd><b id="sA"></b> с</dd><i id="bA"></i></div>
+      <div><dt>Привод</dt><dd><b id="sD"></b></dd></div>
+    </dl>
+  </div>
+
+  <div class="side">
+    <div class="grp c"><p>Цвет</p><div id="cols" class="cols"></div></div>
+    <div class="grp"><p>Режим</p><div class="seg two"><button data-m="city">Город</button><button data-m="road">Трасса</button></div></div>
+    <div class="grp"><p>Время</p><div class="seg"><button data-t="day">День</button><button data-t="sunset">Закат</button><button data-t="night">Ночь</button></div></div>
+    <div class="grp"><p>Сезон</p><div class="seg"><button data-s="summer">Лето</button><button data-s="autumn">Осень</button><button data-s="winter">Зима</button></div></div>
+    <div class="grp"><p>Коробка</p><div class="seg two"><button data-g="auto">Автомат</button><button data-g="man">Механика</button></div></div>
+    <button id="go"><span>Поехали</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+
+  <nav id="cars" aria-label="Выбор машины"></nav>
+</section>
+
+<section id="hud" hidden>
+  <div id="map"><canvas id="mm" width="320" height="320"></canvas></div>
+  <div class="hb">
+    <button id="hMusic" class="ic tg" aria-pressed="true" aria-label="Музыка"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+    <button id="hCam" class="ic" aria-label="Камера"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+    <button id="hReset" class="ic" aria-label="Вернуть на дорогу"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+    <button id="hMenu" class="ic" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="gauge"><canvas id="rpm" width="440" height="440"></canvas><div class="num"><b id="kmh">0</b><span>км/ч</span></div><em id="gear">1</em></div>
+  <div id="score"><span>Очки</span><b id="scv">0</b><span>Рекорд <i id="scb">0</i></span></div>
+  <div id="drift"><span id="dlab">Дрифт</span><b id="dpts">0</b></div>
+  <p id="toast"></p>
+</section>
+
+<section id="touch" hidden>
+  <div class="gs"><button id="tUp" aria-label="Передача выше"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="tDn" aria-label="Передача ниже"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div>
+  <div class="tl"><button id="tL" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="tR" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="tr"><button id="tH" aria-label="Ручник"><span>Ручник</span></button><button id="tB" aria-label="Тормоз"><span>Тормоз</span></button><button id="tG" aria-label="Газ"><span>Газ</span></button></div>
+</section>
+
+<section id="pause" hidden>
+  <div class="card">
+    <h3>Пауза</h3>
+    <button id="pGo" class="pri">Продолжить</button>
+    <button id="pCar">Сменить машину</button>
+    <div class="opts">
+    <div class="grp"><p>Режим</p><div class="seg two"><button data-m="city">Город</button><button data-m="road">Трасса</button></div></div>
+    <div class="grp"><p>Коробка</p><div class="seg two"><button data-g="auto">Автомат</button><button data-g="man">Механика</button></div></div>
+    <div class="grp"><p>Время</p><div class="seg"><button data-t="day">День</button><button data-t="sunset">Закат</button><button data-t="night">Ночь</button></div></div>
+    <div class="grp"><p>Сезон</p><div class="seg"><button data-s="summer">Лето</button><button data-s="autumn">Осень</button><button data-s="winter">Зима</button></div></div>
+    </div>
+    <label class="row"><span>Музыка</span><input type="checkbox" id="pMusic" checked></label>
+    <label class="row"><span>Звуки</span><input type="checkbox" id="pSound" checked></label>
+    <label class="row"><span>Громкость</span><input type="range" id="pVol" min="0" max="100" value="50"></label>
+    <label class="row" id="rFs" hidden><span>На весь экран</span><input type="checkbox" id="pFs"></label>
+    <label class="row"><span>Красивая графика</span><input type="checkbox" id="pGfx" checked></label>
+    <dl class="keys"><div><dt>W A S D</dt><dd>ехать</dd></div><div><dt>Пробел</dt><dd>ручник</dd></div><div><dt>C</dt><dd>камера</dd></div><div><dt>H</dt><dd>сигнал</dd></div><div><dt>R</dt><dd>на дорогу</dd></div><div><dt>Q E</dt><dd>передачи</dd></div></dl>
+    <p class="cr">made by Баха. Карта © OpenStreetMap</p>
+  </div>
+</section>
+<p id="osm">Карта © OpenStreetMap</p>
+<script type="module" src="game.js"></script>
+</body>
+</html>
